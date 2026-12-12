@@ -82,6 +82,13 @@ def open_plan(path: str | Path) -> Plan:
                                 str(duration.getUnits())) if duration else 0.0
         task = plan.add_task(str(jt.getName()), days)
         task.progress = float(jt.getPercentageComplete() or 0)
+        task.outline_level = int(jt.getOutlineLevel() or 1)
+        task.is_summary = bool(jt.getSummary())
+        for attr, getter in (("file_start", jt.getStart), ("file_finish", jt.getFinish)):
+            value = getter()
+            if value is not None:
+                setattr(task, attr, date(value.getYear(), value.getMonthValue(),
+                                         value.getDayOfMonth()))
         id_map[int(jt.getUniqueID())] = task.id
 
     # Second pass: predecessors (MPXJ relation types are already FS/SS/FF/SF).

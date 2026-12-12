@@ -18,6 +18,12 @@ class Task:
     duration_days: float = 1.0
     predecessors: list[Predecessor] = field(default_factory=list)
     progress: float = 0.0  # 0..100
+    outline_level: int = 1
+    is_summary: bool = False
+    # Dates as stored in the source file, when imported. Preferred for
+    # display until MicrosoftScheduler drives rescheduling of imports.
+    file_start: date | None = None
+    file_finish: date | None = None
     # filled by scheduler, in working-day offsets from project start
     start_offset: float = 0.0
     finish_offset: float = 0.0

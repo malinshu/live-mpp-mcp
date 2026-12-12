@@ -13,6 +13,8 @@ def render_preview(plan: Plan) -> str:
     tasks = []
     for task in sorted(plan.tasks.values(), key=lambda t: t.id):
         start, finish = task_dates(plan, task)
+        start = task.file_start or start
+        finish = task.file_finish or finish
         tasks.append({
             "id": str(task.id),
             "name": task.name,
