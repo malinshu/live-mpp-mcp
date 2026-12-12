@@ -72,7 +72,9 @@ Example MCP client configuration:
 ## Roadmap
 
 - [x] Import native `.mpp` via MPXJ (`mpxj` Python package + JVM)
-- [ ] Use MPXJ `MicrosoftScheduler` as the engine for imported plans
+- [x] Use MPXJ `MicrosoftScheduler` as the engine for imported plans
+  (edits to imported plans reschedule with calendars/constraints;
+  verified on a real 204-task plan: all file dates reproduced exactly)
 - [ ] Live preview server with push updates (edit → browser updates, no refresh)
 - [ ] Editable task table next to the Gantt chart
 - [ ] Resource assignments, calendars with holidays, baselines

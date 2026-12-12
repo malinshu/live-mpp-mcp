@@ -50,9 +50,12 @@ TOOLS = [
 class Server:
     def __init__(self) -> None:
         self.plan = Plan()
+        self.mpxj = None  # MpxjSession when a .mpp file is open
 
     def _task_view(self, task) -> dict:
         start, finish = task_dates(self.plan, task)
+        start = task.file_start or start
+        finish = task.file_finish or finish
         return {"id": task.id, "name": task.name,
                 "duration_days": task.duration_days,
                 "start": start.isoformat(), "finish": finish.isoformat(),
@@ -68,6 +71,7 @@ class Server:
 
     def call(self, name: str, args: dict) -> object:
         if name == "create_plan":
+            self.mpxj = None
             start = date.fromisoformat(args["start_date"]) if args.get("start_date") else date.today()
             self.plan = Plan(name=args.get("name", "Untitled plan"), start_date=start)
             return {"plan": self.plan.name, "start_date": start.isoformat()}
@@ -75,10 +79,19 @@ class Server:
             preds = [Predecessor(task_id=p["task_id"], type=p.get("type", "FS"),
                                  lag_days=p.get("lag_days", 0.0))
                      for p in args.get("predecessors", [])]
+            if self.mpxj is not None:
+                self.plan = self.mpxj.add_task(
+                    args["name"], args.get("duration_days", 1.0), preds)
+                return self._task_view(self.plan.tasks[max(self.plan.tasks)])
             task = self.plan.add_task(args["name"], args.get("duration_days", 1.0), preds)
             schedule(self.plan)
             return self._task_view(task)
         if name == "update_task":
+            if self.mpxj is not None:
+                self.plan = self.mpxj.update_task(
+                    args["task_id"], name=args.get("name"),
+                    duration_days=args.get("duration_days"))
+                return self._task_view(self.plan.tasks[args["task_id"]])
             task = self.plan.tasks[args["task_id"]]
             if "name" in args:
                 task.name = args["name"]
@@ -87,14 +100,17 @@ class Server:
             schedule(self.plan)
             return self._task_view(task)
         if name in ("list_tasks", "schedule"):
-            schedule(self.plan)
+            if self.mpxj is not None:
+                self.plan = self.mpxj.reschedule()
+            else:
+                schedule(self.plan)
             return [self._task_view(t) for t in sorted(self.plan.tasks.values(), key=lambda t: t.id)]
         if name == "export_mspdi":
             return {"filename": "plan.xml", "content": export_mspdi(self.plan)}
         if name == "open_plan":
-            from .mpxj_import import open_plan
-            self.plan = open_plan(args["path"])
-            schedule(self.plan)
+            from .mpxj_import import MpxjSession
+            self.mpxj = MpxjSession(args["path"])
+            self.plan = self.mpxj.reschedule()
             return {"plan": self.plan.name,
                     "start_date": self.plan.start_date.isoformat(),
                     "tasks": [self._task_view(t) for t in
