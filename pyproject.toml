@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 dependencies = []
 
 [project.optional-dependencies]
-mpp = ["mpxj"]
+mpp = ["mpxj", "pymppwriter"]
 dev = ["pytest"]
 
 [project.scripts]

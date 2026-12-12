@@ -48,6 +48,8 @@ not all cases.
 - `schedule` — recalculate CPM dates, float and critical path
 - `export_mspdi` — export Microsoft Project XML (`.xml`)
 - `preview_gantt` — render an HTML Gantt preview
+- `save_mpp` — save native `.mpp` via pymppwriter (experimental;
+  needs a template `.mpp` saved from Microsoft Project)
 - `open_plan` — open a `.mpp` / MSPDI `.xml` / `.xer` file via MPXJ
   (needs `pip install "live-mpp-mcp[mpp]"` and a Java runtime, JAVA_HOME set)
 
@@ -78,7 +80,8 @@ Example MCP client configuration:
 - [ ] Live preview server with push updates (edit → browser updates, no refresh)
 - [ ] Editable task table next to the Gantt chart
 - [ ] Resource assignments, calendars with holidays, baselines
-- [ ] Native `.mpp` write-back (evaluate `pymppwriter`, template-and-patch)
+- [x] Native `.mpp` write-back via `pymppwriter` (experimental,
+  template-and-patch; verify in Microsoft Project before relying on it)
 
 ## License
 

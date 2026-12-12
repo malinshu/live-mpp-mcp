@@ -41,6 +41,9 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "preview_gantt", "description": "Render an HTML Gantt preview",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "save_mpp", "description": "Save native .mpp via pymppwriter (experimental, needs template)",
+     "inputSchema": {"type": "object", "required": ["path"], "properties": {
+         "path": {"type": "string"}, "template_path": {"type": "string"}}}},
     {"name": "open_plan", "description": "Open a .mpp / MSPDI .xml / .xer file via MPXJ",
      "inputSchema": {"type": "object", "required": ["path"], "properties": {
          "path": {"type": "string"}}}},
@@ -107,6 +110,16 @@ class Server:
             return [self._task_view(t) for t in sorted(self.plan.tasks.values(), key=lambda t: t.id)]
         if name == "export_mspdi":
             return {"filename": "plan.xml", "content": export_mspdi(self.plan)}
+        if name == "save_mpp":
+            from .mpp_writer import save_mpp
+            template = args.get("template_path") or (
+                str(self.mpxj.path) if self.mpxj is not None else None)
+            if not template:
+                raise ValueError("template_path is required when no .mpp file is open")
+            if self.mpxj is not None:
+                self.plan = self.mpxj.reschedule()
+            warnings = save_mpp(self.plan, args["path"], template)
+            return {"path": args["path"], "warnings": warnings}
         if name == "open_plan":
             from .mpxj_import import MpxjSession
             self.mpxj = MpxjSession(args["path"])
