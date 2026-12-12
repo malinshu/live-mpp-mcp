@@ -41,6 +41,9 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {}}},
     {"name": "preview_gantt", "description": "Render an HTML Gantt preview",
      "inputSchema": {"type": "object", "properties": {}}},
+    {"name": "open_plan", "description": "Open a .mpp / MSPDI .xml / .xer file via MPXJ",
+     "inputSchema": {"type": "object", "required": ["path"], "properties": {
+         "path": {"type": "string"}}}},
 ]
 
 
@@ -84,6 +87,14 @@ class Server:
             return [self._task_view(t) for t in sorted(self.plan.tasks.values(), key=lambda t: t.id)]
         if name == "export_mspdi":
             return {"filename": "plan.xml", "content": export_mspdi(self.plan)}
+        if name == "open_plan":
+            from .mpxj_import import open_plan
+            self.plan = open_plan(args["path"])
+            schedule(self.plan)
+            return {"plan": self.plan.name,
+                    "start_date": self.plan.start_date.isoformat(),
+                    "tasks": [self._task_view(t) for t in
+                              sorted(self.plan.tasks.values(), key=lambda t: t.id)]}
         if name == "preview_gantt":
             return {"filename": "preview.html", "content": render_preview(self.plan)}
         raise ValueError(f"unknown tool {name!r}")

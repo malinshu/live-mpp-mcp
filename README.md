@@ -48,6 +48,8 @@ not all cases.
 - `schedule` — recalculate CPM dates, float and critical path
 - `export_mspdi` — export Microsoft Project XML (`.xml`)
 - `preview_gantt` — render an HTML Gantt preview
+- `open_plan` — open a `.mpp` / MSPDI `.xml` / `.xer` file via MPXJ
+  (needs `pip install "live-mpp-mcp[mpp]"` and a Java runtime, JAVA_HOME set)
 
 ## Quick start
 
@@ -69,7 +71,8 @@ Example MCP client configuration:
 
 ## Roadmap
 
-- [ ] Import native `.mpp` via MPXJ (`mpxj` Python package + JVM)
+- [x] Import native `.mpp` via MPXJ (`mpxj` Python package + JVM)
+- [ ] Use MPXJ `MicrosoftScheduler` as the engine for imported plans
 - [ ] Live preview server with push updates (edit → browser updates, no refresh)
 - [ ] Editable task table next to the Gantt chart
 - [ ] Resource assignments, calendars with holidays, baselines
